@@ -1,0 +1,155 @@
+<!DOCTYPE html>
+<html lang="si">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Daham Pasal Exam Booster</title>
+    <link href="https://fonts.googleapis.com/css2?family=Noto+Sans+Sinhala:wght@400;700&family=Poppins:wght@600&display=swap" rel="stylesheet">
+    <style>
+        :root { --gold: #ffcc00; --dark: #0a0a0a; --card: #161616; }
+        body { margin: 0; background: var(--dark); color: white; font-family: 'Noto Sans Sinhala', sans-serif; }
+        
+        #lock { position: fixed; inset: 0; background: rgba(0,0,0,0.98); display: flex; justify-content: center; align-items: center; z-index: 10000; }
+        .lock-card { border: 2px solid var(--gold); padding: 40px; border-radius: 20px; background: #111; text-align: center; width: 90%; max-width: 350px; }
+        input { width: 100%; padding: 12px; margin: 15px 0; border-radius: 8px; border: 1px solid var(--gold); background: #000; color: var(--gold); text-align: center; box-sizing: border-box; }
+        button.unlock-btn { width: 100%; padding: 12px; border-radius: 8px; border: none; background: var(--gold); font-weight: bold; cursor: pointer; }
+
+        #content { display: none; padding: 20px; max-width: 1100px; margin: 0 auto; }
+        .hero-title { color: var(--gold); text-align: center; font-family: 'Poppins'; font-size: 1.8rem; margin-bottom: 20px; }
+
+        .player-section { background: var(--card); padding: 10px; border-radius: 20px; border: 1px solid #333; margin-bottom: 25px; }
+        .main-video { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 12px; }
+        .main-video iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border: none; }
+
+        .section-header { color: var(--gold); border-left: 4px solid var(--gold); padding-left: 15px; margin: 25px 0 15px; font-size: 1.1rem; }
+        
+        /* Playlist Grid */
+        .playlist-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); gap: 12px; }
+        .video-item { background: var(--card); border-radius: 12px; cursor: pointer; border: 1px solid #222; overflow: hidden; transition: 0.3s; }
+        .video-item:hover { border-color: var(--gold); }
+        .video-item img { width: 100%; display: block; }
+        .video-item p { padding: 8px; font-size: 13px; margin: 0; text-align: center; color: #ccc; }
+
+        /* PDF Grid */
+        .pdf-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 10px; }
+        .pdf-link { background: #e67e22; color: white; padding: 12px; border-radius: 10px; text-decoration: none; text-align: center; font-weight: bold; font-size: 14px; display: block; }
+        .pdf-link:hover { background: #d35400; }
+
+        #chatbase-bubble-button { display: none !important; }
+        body.unlocked #chatbase-bubble-button { display: block !important; }
+    </style>
+</head>
+<body>
+
+    <div id="lock">
+        <div class="lock-card">
+            <h2 style="color: var(--gold); margin-top:0;">Daham Pasal Booster</h2>
+            <input type="password" id="pass" placeholder="Password Here">
+            <button class="unlock-btn" onclick="unlock()">ඇතුල් වන්න</button>
+        </div>
+    </div>
+
+    <div id="content">
+        <h1 class="hero-title">Video & PDF Lessons</h1>
+        
+        <div class="player-section">
+            <div class="main-video">
+                <iframe id="main-iframe" src="" allowfullscreen></iframe>
+            </div>
+            <h3 id="now-playing" style="margin-top:12px; font-size:16px; color: var(--gold); text-align:center;">වීඩියෝවක් තෝරන්න</h3>
+        </div>
+
+        <div class="section-header">නිබන්ධන බාගත කරගන්න (PDF)</div>
+        <div class="pdf-grid" id="pdf-list"></div>
+
+        <div class="section-header">සියලුම වීඩියෝ පාඩම් (12)</div>
+        <div class="playlist-grid" id="video-list"></div>
+
+        <div style="text-align:center; padding: 40px; color: #444; font-size: 11px;">© 2026 MUBRAWEBWORKS</div>
+    </div>
+
+    <script>
+        // ==========================================
+        // මෙතන විතරක් අලුත් Link දාන්න (Update Here)
+        // ==========================================
+        
+        // වීඩියෝ 12 සඳහා (ID එක සහ නම දාන්න)
+        const myVideos = [
+            { id: '7xGCnhAkim4', title: '01 වන පාඩම' },
+            { id: '', title: '02 වන පාඩම (ළඟදීම)' },
+            { id: '', title: '03 වන පාඩම (ළඟදීම)' },
+            { id: '', title: '04 වන පාඩම' },
+            { id: '', title: '05 වන පාඩම' },
+            { id: '', title: '06 වන පාඩම' },
+            { id: '', title: '07 වන පාඩම' },
+            { id: '', title: '08 වන පාඩම' },
+            { id: '', title: '09 වන පාඩම' },
+            { id: '', title: '10 වන පාඩම' },
+            { id: '', title: '11 වන පාඩම' },
+            { id: '', title: '12 වන පාඩම' }
+        ];
+
+        // PDF 8 සඳහා (Link එක සහ නම දාන්න)
+        const myPDFs = [
+            { link: '#', title: '📄 01 නිබන්ධනය' },
+            { link: '#', title: '📄 02 නිබන්ධනය' },
+            { link: '#', title: '📄 03 නිබන්ධනය' },
+            { link: '#', title: '📄 04 නිබන්ධනය' },
+            { link: '#', title: '📄 05 නිබන්ධනය' },
+            { link: '#', title: '📄 06 නිබන්ධනය' },
+            { link: '#', title: '📄 07 නිබන්ධනය' },
+            { link: '#', title: '📄 08 නිබන්ධනය' }
+        ];
+
+        // ==========================================
+
+        function loadData() {
+            // Load Videos
+            const vList = document.getElementById('video-list');
+            myVideos.forEach((vid, index) => {
+                if(vid.id) {
+                    const item = document.createElement('div');
+                    item.className = 'video-item';
+                    item.onclick = () => changeVideo(vid.id, vid.title);
+                    item.innerHTML = `<img src="https://img.youtube.com/vi/${vid.id}/mqdefault.jpg"><p>${vid.title}</p>`;
+                    vList.appendChild(item);
+                    if(index === 0) changeVideo(vid.id, vid.title);
+                }
+            });
+
+            // Load PDFs
+            const pList = document.getElementById('pdf-list');
+            myPDFs.forEach(pdf => {
+                if(pdf.link !== '#') {
+                    const a = document.createElement('a');
+                    a.className = 'pdf-link';
+                    a.href = pdf.link;
+                    a.target = '_blank';
+                    a.innerText = pdf.title;
+                    pList.appendChild(a);
+                }
+            });
+        }
+
+        function unlock() {
+            if(document.getElementById('pass').value === 'D2024') {
+                document.getElementById('lock').style.display = 'none';
+                document.getElementById('content').style.display = 'block';
+                document.body.classList.add('unlocked');
+                loadData();
+                setTimeout(() => { if(window.chatbase) document.getElementById('chatbase-bubble-button').style.setProperty('display', 'block', 'important'); }, 1000);
+            } else { alert('වැරදියි!'); }
+        }
+
+        function changeVideo(id, title) {
+            document.getElementById('main-iframe').src = `https://www.youtube.com/embed/${id}`;
+            document.getElementById('now-playing').innerText = `දැන් විකාශනය වේ: ${title}`;
+            window.scrollTo({top: 0, behavior: 'smooth'});
+        }
+    </script>
+
+    <script>
+    (function(){if(!window.chatbase||window.chatbase("getState")!=="initialized"){window.chatbase=(...arguments)=>{if(!window.chatbase.q){window.chatbase.q=[]}window.chatbase.q.push(arguments)};window.chatbase=new Proxy(window.chatbase,{get(target,prop){if(prop==="q"){return target.q}return(...args)=>target(prop,...args)}})}const onLoad=function(){const script=document.createElement("script");script.src="https://www.chatbase.co/embed.min.js";script.id="3tbWTrGVbphdNO8-14Q9z";script.domain="www.chatbase.co";document.body.appendChild(script)};if(document.readyState==="complete"){onLoad()}else{window.addEventListener("load",onLoad)}})();
+    </script>
+</body>
+</html>
